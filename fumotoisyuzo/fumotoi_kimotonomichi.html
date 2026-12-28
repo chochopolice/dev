@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>きもとの道（麓井酒造さま向け 提案サンプル・非公式）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#10151d; --ink:#f1ebdd; --sub:#c3c4c2; --panel:rgba(13,17,23,.88);
+  --gold:#dcb136; --line:rgba(220,177,54,.32);
+  --nit:#62c0b2; --lac:#e6b02e; --yea:#fbf3df; --wild:#9a83b8;
+  --mincho:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+  --gothic:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif;
+  color-scheme:dark; box-sizing:border-box;
+}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--night);color:var(--ink);font-family:var(--gothic);font-weight:500}
+canvas#world{position:fixed;inset:0;width:100%;height:100%;display:block}
+
+header{
+  position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);z-index:3;
+  display:flex;align-items:baseline;gap:18px;padding:20px clamp(16px,4vw,44px) 34px;pointer-events:none;
+  background:linear-gradient(rgba(16,21,29,.86),rgba(16,21,29,.6) 55%,rgba(16,21,29,0));
+}
+.brand{font-family:var(--mincho);font-weight:800;font-size:1.15rem;letter-spacing:.12em}
+.sample{font-size:.8rem;color:var(--ink)}
+.nb{display:inline-block}
+
+.rail{
+  position:fixed;z-index:3;right:clamp(12px,3vw,36px);top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:2px;margin:0;padding:8px 9px;list-style:none;border-radius:20px;background:rgba(13,17,23,.6);width:28px;
+}
+.rail li{display:flex;justify-content:flex-end}
+.rail button{
+  align-self:flex-end;white-space:nowrap;display:flex;align-items:center;justify-content:flex-end;gap:18px;
+  font:inherit;font-size:.82rem;color:var(--ink);background:none;border:0;cursor:pointer;padding:6px 0;min-height:32px;
+}
+.rail .lb{background:var(--panel);padding:4px 10px;border-radius:3px;opacity:0;transform:translateX(6px);transition:opacity .25s,transform .25s;text-shadow:0 1px 6px var(--night)}
+.rail button:hover .lb,.rail button[aria-current="true"] .lb{opacity:1;transform:none}
+.rail .dot{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink);transition:background .25s,border-color .25s,transform .25s}
+.rail button[aria-current="true"] .dot{background:var(--gold);border-color:var(--gold);transform:scale(1.25)}
+.rail button:focus-visible,.cta:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+main{position:relative;z-index:2;pointer-events:none}
+section{min-height:125vh;display:flex;align-items:center;padding:90px clamp(16px,6vw,90px)}
+.hero{min-height:100vh;align-items:flex-start;padding-top:20vh}
+.last{min-height:100vh}
+.hero h1{font-family:var(--mincho);font-weight:800;font-size:clamp(2.7rem,6.2vw,5rem);line-height:1.25;margin:0 0 20px;letter-spacing:.02em}
+.hero p{margin:0;font-size:1.02rem;color:var(--ink);line-height:1.95;max-width:25em}
+.scrollhint{margin-top:32px;font-size:.88rem;color:var(--sub);display:flex;align-items:center;gap:10px}
+.scrollhint::before{content:"";width:1px;height:40px;background:var(--gold);animation:drop 2s ease-in-out infinite;transform-origin:top}
+@keyframes drop{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(0);transform-origin:bottom}}
+
+.card{pointer-events:auto;width:min(400px,100%);background:var(--panel);border-radius:3px;padding:28px 30px 30px}
+.card.wide{width:min(500px,100%)}
+.num{font-family:var(--mincho);font-weight:800;font-size:2.4rem;line-height:1;margin:0 0 8px;color:var(--gold)}
+.card h2{font-family:var(--mincho);font-weight:800;font-size:1.65rem;margin:0 0 14px;line-height:1.4;text-wrap:balance}
+.card p.tx{margin:0;font-size:.97rem;line-height:1.95;color:var(--ink)}
+.card p.tx+p.tx{margin-top:.8em}
+.fact{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 26px}
+.fact div{display:flex;flex-direction:column;gap:2px}
+.fact dt{font-size:.82rem;color:var(--sub)}
+.fact dd{margin:0;font-family:var(--mincho);font-size:1.25rem;font-weight:800}
+.src{margin:14px 0 0;font-size:.78rem;line-height:1.7;color:var(--sub)}
+.k{font-weight:500;border-bottom:2px solid currentColor;padding-bottom:1px}
+.k.nit{color:var(--nit)}.k.lac{color:var(--lac)}.k.wild{color:#b9a4d4}
+table{width:100%;border-collapse:collapse;font-size:.92rem;line-height:1.65}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-top:1px solid var(--line);font-weight:500}
+thead th{border-top:0;font-family:var(--mincho);font-weight:800;font-size:1.1rem;padding-top:0}
+thead th:nth-child(2){color:var(--gold)}
+tbody th{color:var(--sub);white-space:nowrap}
+.steps{list-style:none;margin:18px 0 0;padding:14px 0 0;border-top:1px solid var(--line);display:flex;gap:6px}
+.steps li{flex:1;text-align:center;font-family:var(--mincho);font-weight:600;font-size:1rem;padding:8px 0;border-bottom:3px solid rgba(255,255,255,.16);color:var(--sub);transition:color .3s,border-color .3s}
+.steps li.on{color:var(--ink);border-color:var(--gold)}
+.cta{display:inline-block;margin-top:22px;padding:13px 28px;border-radius:3px;background:var(--gold);color:#17130a;text-decoration:none;font-size:.96rem;font-weight:500}
+.cta:hover{background:#efc64e}
+
+#hud{
+  position:fixed;z-index:3;right:clamp(150px,13vw,210px);bottom:26px;width:min(400px,34vw);
+  background:var(--panel);border-radius:3px;padding:14px 18px 12px;opacity:0;transition:opacity .4s;pointer-events:none;
+}
+#hud.on{opacity:1}
+#hud .t{display:flex;justify-content:space-between;align-items:baseline;font-size:.8rem;color:var(--sub);margin-bottom:6px}
+#hud .t b{font-family:var(--mincho);font-weight:800;font-size:1rem;color:var(--ink)}
+#hud svg{display:block;width:100%;height:76px;overflow:visible}
+#hud ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem}
+#hud li::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--c)}
+
+#tip{position:fixed;z-index:4;pointer-events:none;opacity:0;transition:opacity .15s;background:var(--ink);color:#17130a;font-size:.82rem;padding:6px 12px;border-radius:3px;transform:translate(-50%,calc(-100% - 14px));white-space:nowrap}
+.nogl{position:fixed;inset:0;display:none;place-items:center;padding:24px;text-align:center}
+
+/* 店頭で流すとき: URLの末尾に ?auto=1 */
+.auto{cursor:none}
+.auto .rail,.auto .scrollhint,.auto .cta{display:none}
+.auto{scrollbar-width:none}.auto::-webkit-scrollbar{display:none}
+html.auto{font-size:max(1.15vw,1.15vh,13px)}
+.auto .card{width:27rem;max-width:100%}.auto .card.wide{width:31rem}
+.auto .card h2{font-size:2.1rem}
+.auto .card p.tx{font-size:1.15rem;line-height:1.8}
+.auto #hud{right:9vw;width:24rem;bottom:2rem}.auto #hud svg{height:4.6rem}
+
+@media (max-width:760px),(max-aspect-ratio:4/5){
+  header{padding:14px 16px;gap:10px;justify-content:space-between}
+  .sample{font-size:.72rem}
+  section{min-height:100vh;min-height:100svh;align-items:flex-end;padding:80px 16px 24px}
+  .hero .scrollhint{color:var(--ink)}
+  .hero h1,.hero p,.hero .scrollhint{text-shadow:0 1px 14px #10151d,0 0 4px #10151d}
+  .hero{align-items:flex-start;padding-top:104px}
+  .card{padding:18px 20px 20px}
+  .num{font-size:1.7rem;margin-bottom:4px}
+  .card h2{font-size:1.32rem;margin-bottom:8px}
+  .card p.tx{font-size:.9rem;line-height:1.8}
+  .fact{margin-top:12px;padding-top:10px}.fact dd{font-size:1.08rem}
+  table{font-size:.84rem}
+  .rail{top:44px;transform:none;flex-direction:row;gap:0;right:10px;width:auto;padding:0 6px;background:none}
+  .rail .lb{display:none}
+  .rail button{padding:6px 5px}
+  #hud{right:16px;left:16px;width:auto;top:88px;bottom:auto;padding:10px 14px}
+  .auto .card,.auto .card.wide{width:100%}.auto #hud{left:16px;right:16px;width:auto;bottom:auto;top:7rem}
+  #hud svg{height:42px}#hud ul{margin-top:5px;font-size:.74rem;gap:2px 10px}
+}
+@media (prefers-reduced-motion:reduce){.scrollhint::before{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="world" aria-hidden="true"></canvas>
+<div id="tip"></div>
+
+<header>
+  <div class="brand">きもとの道</div>
+  <div class="sample">麓井酒造さま向けの提案サンプル（非公式）</div>
+</header>
+
+<nav aria-label="工程"><ul class="rail" id="rail"></ul></nav>
+
+<main>
+  <section class="hero" data-label="きもとの道"><div>
+    <h1>きもとの、<br>ひと月。</h1>
+    <p>麓井酒造の酒は、すべて「きもと」で造られています。雪の蔵から、小さなタンクの中へ。目に見えない主役たちの交代を、たどってみてください。</p>
+    <div class="scrollhint">スクロールで進む</div>
+  </div></section>
+
+  <section data-label="水が湧く"><div class="card">
+    <p class="num">一</p><h2><span class="nb">鳥海山のふもとに、</span><span class="nb">水が湧く</span></h2>
+    <p class="tx">蔵があるのは、山形県酒田市、鳥海山の南のふもと。創業のきっかけになった井戸の水を、いまも濾過せずに、酒造りのすべての工程で使っています。</p>
+    <dl class="fact"><div><dt>創業</dt><dd>明治27年</dd></div><div><dt>仕込み水</dt><dd>軟質の湧き水</dd></div></dl>
+  </div></section>
+
+  <section data-label="もとを仕込む"><div class="card">
+    <p class="num">二</p><h2><span class="nb">小さなタンクに、</span><span class="nb">「もと」を仕込む</span></h2>
+    <p class="tx">いきなり大きく仕込むと、酵母が増える前に雑菌に負けてしまいます。そこでまず小さなタンクに米麹・蒸米・水を入れ、強い酵母を育てます。これが「もと」、いまの言葉で酒母です。</p>
+    <dl class="fact"><div><dt>米麹・蒸米・水</dt><dd>およそ 1：2：3</dd></div><div><dt>できあがるまで</dt><dd>およそ1か月</dd></div></dl>
+  </div></section>
+
+  <section data-label="硝酸還元菌"><div class="card">
+    <p class="num">三</p><h2><span class="nb">最初の主役は、</span><span class="nb">水から来た菌</span></h2>
+    <p class="tx">先に動き出すのは、おもに仕込み水から来る<span class="k nit">硝酸還元菌</span>。この菌がつくる亜硝酸が、酒造りに向かない<span class="k wild">野生の酵母</span>を退けます。</p>
+  </div></section>
+
+  <section data-label="乳酸菌"><div class="card">
+    <p class="num">四</p><h2><span class="nb">乳酸菌が、</span><span class="nb">タンクを受け継ぐ</span></h2>
+    <p class="tx">次に増えるのは、蔵に住む<span class="k lac">乳酸菌</span>。乳酸を出してタンクを酸性に変え、硝酸還元菌と入れ替わります。</p>
+    <p class="tx">やがて乳酸菌も、自分の出した酸で姿を消します。ごく短いあいだ、タンクの中は菌のいない静けさになります。</p>
+  </div></section>
+
+  <section data-label="酵母"><div class="card">
+    <p class="num">五</p><h2><span class="nb">場が整って、</span><span class="nb">酵母を迎える</span></h2>
+    <p class="tx">亜硝酸が消えるのを待って、酒造用の酵母を加えます。乳酸の酸に守られたタンクには、ほかの菌はなかなか入り込めません。必要な酵母だけが、のびのびと増えていきます。</p>
+  </div></section>
+
+  <section data-label="枯らし"><div class="card">
+    <p class="num">六</p><h2><span class="nb">何日も冷やして、</span><span class="nb">強い酵母を残す</span></h2>
+    <p class="tx">増え終わったら、酒母をゆっくり冷やす「枯らし」へ。冷たさと高いアルコールに耐えた酵母だけが、次の仕込みに進みます。だから発酵の終わりまで、力が落ちにくいのです。</p>
+    <dl class="fact"><div><dt>酒母のアルコール分</dt><dd>高いもので14%台</dd></div></dl>
+  </div></section>
+
+  <section data-label="速醸との違い"><div class="card wide">
+    <h2><span class="nb">「速醸」と、</span><span class="nb">どこが違うのか</span></h2>
+    <table>
+      <thead><tr><th scope="col"><span hidden>項目</span></th><th scope="col">きもと</th><th scope="col">速醸</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">乳酸</th><td>蔵の乳酸菌がタンクの中でつくる</td><td>完成した乳酸を仕込みで加える</td></tr>
+        <tr><th scope="row">酵母</th><td>ほかの菌がいなくなってから加える</td><td>乳酸と同時に加える</td></tr>
+        <tr><th scope="row">期間</th><td>およそ1か月</td><td>きもとより短い</td></tr>
+        <tr><th scope="row">手間</th><td>温度管理などに人の手がかかる</td><td>比較的少ない</td></tr>
+      </tbody>
+    </table>
+  </div></section>
+
+  <section data-label="三段仕込み"><div class="card">
+    <p class="num">七</p><h2><span class="nb">大きなタンクへ、</span><span class="nb">三度に分けて</span></h2>
+    <p class="tx">育った酒母を大きなタンクに移し、米・米麹・水を三回に分けて足します。少しずつ増やしていくので、大きなタンクでも酵母がしっかり増え、発酵が進みます。</p>
+    <ol class="steps" id="steps"><li>酒母</li><li>初添</li><li>仲添</li><li>留添</li></ol>
+  </div></section>
+
+  <section class="last" data-label="三本の酒"><div class="card">
+    <h2><span class="nb">普通酒から大吟醸まで、</span><span class="nb">すべてきもとで。</span></h2>
+    <p class="tx">きもとで造られる日本酒は、全体の5%にも満たないとみられています。麓井酒造は、そのきもとだけで全部の酒を仕込む、数少ない蔵です。</p>
+    <a class="cta" href="./fumotoi_sake.html">きもとの三本を見る</a>
+    <p class="src">割合は蔵元の推定、「数少ない」は蔵元調べ。内容は<a href="https://fumotoi.co.jp/kimoto/" target="_blank" rel="noopener" style="color:inherit">麓井酒造の公式サイト</a>をもとに再構成しました。20歳未満の飲酒は法律で禁止されています。</p>
+  </div></section>
+</main>
+
+<aside id="hud" aria-hidden="true">
+  <div class="t"><b>いまの主役：<i id="lead" style="font-style:normal"></i></b><span>模式図</span></div>
+  <svg viewBox="0 0 400 76" preserveAspectRatio="none">
+    <path id="pN" fill="#62c0b2" fill-opacity=".32" stroke="#62c0b2" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    <path id="pL" fill="#e6b02e" fill-opacity=".32" stroke="#e6b02e" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    <path id="pY" fill="#fbf3df" fill-opacity=".26" stroke="#fbf3df" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    <line id="cur" y1="-4" y2="76" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>
+  </svg>
+  <ul><li style="--c:var(--nit)">硝酸還元菌</li><li style="--c:var(--lac)">乳酸菌</li><li style="--c:var(--yea)">酵母</li></ul>
+</aside>
+
+<div class="nogl" id="nogl"><p>この端末では3D表示を読み込めませんでした。別のブラウザで開き直してください。</p></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const AUTO=new URLSearchParams(location.search).get('auto')==='1';
+const reduce=!AUTO&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(AUTO)document.documentElement.classList.add('auto');
+const canvas=document.getElementById('world');
+let renderer;
+try{ if(!window.THREE) throw 0; renderer=new THREE.WebGLRenderer({canvas,antialias:true}); }
+catch(e){ document.getElementById('nogl').style.display='grid'; return; }
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+
+const C={ground:0x354255,snow:0xe9eff6,path:0x566479,stone:0x7c8794,rock:0x47536a,
+  wall:0xe6dfcf,board:0x2a2420,roof:0x2b2f38,wood:0x8a6238,floor:0xa67c4c,water:0x3f7f9f,
+  fir:0x2f5a4c,trunk:0x4c3a2c,tank:0xdfe3e2,band:0xb98d22,lit:0xffc95c,
+  nit:0x62c0b2,lac:0xe6b02e,yea:0xf0dca6,wild:0x8a72aa};
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+const clamp=(v,a=0,b=1)=>Math.min(Math.max(v,a),b);
+const ss=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t);};
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x10151d);
+const HALF=14;
+const camera=new THREE.OrthographicCamera(-HALF,HALF,HALF,-HALF,-200,400);
+scene.add(new THREE.HemisphereLight(0xaebfdd,0x2a3140,.62));
+const moon=new THREE.DirectionalLight(0xcfe0ff,.52);
+moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);
+Object.assign(moon.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:170});
+moon.shadow.bias=-.0008;scene.add(moon,moon.target);
+
+const mats={};
+const M=(c,o={})=>{const k=c+JSON.stringify(o);return mats[k]||(mats[k]=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.92,metalness:0,flatShading:true},o)));};
+const hoverables=[];
+function add(geo,mat,x,y,z,parent,cast){
+  const m=new THREE.Mesh(geo,typeof mat==='number'?M(mat):mat);
+  m.position.set(x,y,z);m.castShadow=cast!==false;m.receiveShadow=true;(parent||scene).add(m);return m;
+}
+const box=(w,h,d,c,x,y,z,p,cast)=>add(new THREE.BoxGeometry(w,h,d),c,x,y+h/2,z,p,cast);
+function group(tag,x,z,parent){const g=new THREE.Group();g.position.set(x,0,z);(parent||scene).add(g);if(tag){g.userData.tag=tag;hoverables.push(g);}return g;}
+const LIT=M(C.lit,{emissive:C.lit,emissiveIntensity:.95});
+
+/* ---------- 雪の地面・道・鳥海山・湧き水 ---------- */
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(700,700),M(C.ground));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const flat=(w,d,c,x,y,z,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),M(c));m.rotation.set(-Math.PI/2,0,ry||0);m.position.set(x,y,z);m.receiveShadow=true;scene.add(m);return m;};
+flat(150,3,C.path,6,.02,11);
+
+(function(){
+  const g=group('鳥海山',-30,-30);
+  const geo=new THREE.ConeGeometry(27,15,26,9,true).toNonIndexed();
+  const p=geo.attributes.position,key={};
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=[x,y,z].map(v=>v.toFixed(2)).join();
+    if(!key[k]){
+      const h=(y+7.5)/15,r=Math.hypot(x,z),n=1+(rnd()-.5)*.2*(1-Math.abs(h-.5));
+      // 裾野を長く引く形にする
+      const q=Math.pow(h,1.55)*15-7.5;
+      key[k]=[x*n*(1+.12*Math.sin(Math.atan2(z,x)*3)),h>.97?q-.3:q+(rnd()-.5)*.7*(h>.04?1:0),z*n];
+    }
+    p.setXYZ(i,...key[k]);
+  }
+  const col=new Float32Array(p.count*3),a=new THREE.Color(C.snow),b=new THREE.Color(C.rock),c=new THREE.Color();
+  for(let i=0;i<p.count;i+=3){
+    const y=(p.getY(i)+p.getY(i+1)+p.getY(i+2))/3+7.5;
+    c.copy(b).lerp(a,clamp((y-1.2)/4.2+(rnd()-.5)*.35));
+    for(let j=0;j<3;j++)c.toArray(col,(i+j)*3);
+  }
+  geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.computeVertexNormals();
+  add(geo,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1}),0,7.45,0,g);
+})();
+
+const stream=new THREE.CatmullRomCurve3([[-23,-15],[-20,-9],[-21,-3],[-17.6,2],[-18.5,8],[-23,15],[-24,40]].map(([x,z])=>new THREE.Vector3(x,.05,z)));
+(function(){ // 途切れのない帯で川を作る
+  const N=90,pts=stream.getPoints(N),v=[],ix=[];
+  pts.forEach((p,i)=>{const t=stream.getTangent(i/N),w=.75+.35*i/N;v.push(p.x+t.z*w,.05,p.z-t.x*w,p.x-t.z*w,.05,p.z+t.x*w);if(i<N){const k=i*2;ix.push(k,k+2,k+1,k+1,k+2,k+3);}});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();
+  const m=new THREE.Mesh(g,M(C.water,{roughness:.35,side:THREE.DoubleSide,emissive:0x1d5876,emissiveIntensity:.4}));m.receiveShadow=true;scene.add(m);
+})();
+const glints=[];
+for(let i=0;i<16;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.7,.09),new THREE.MeshBasicMaterial({color:0xcdefff,transparent:true,opacity:.7}));m.rotation.order='YXZ';m.userData.o=i/16;scene.add(m);glints.push(m);}
+box(3.4,.3,3.6,C.wood,-20.2,.06,11);
+
+const WELL=group('井戸',-13,2.5);
+(function(){
+  for(let i=0;i<12;i++){const a=i/12*Math.PI*2;const s=box(.8,1,.5,C.stone,Math.sin(a)*1.35,0,Math.cos(a)*1.35,WELL);s.rotation.y=a;}
+  const w=add(new THREE.CylinderGeometry(1.2,1.2,.1,24),M(C.water,{emissive:0x3fa3d4,emissiveIntensity:.75,roughness:.3}),0,.78,0,WELL,false);
+  [[-1.5,-1.5],[1.5,-1.5],[-1.5,1.5],[1.5,1.5]].forEach(([x,z])=>box(.2,3.2,.2,C.wood,x,0,z,WELL));
+  roof(WELL,0,3.2,0,4,4,1.1);
+})();
+const rings=[0,.5].map(o=>{const m=new THREE.Mesh(new THREE.RingGeometry(.9,1,32),new THREE.MeshBasicMaterial({color:0xd8f3ff,transparent:true}));m.rotation.x=-Math.PI/2;m.position.y=.86;m.userData.o=o;WELL.add(m);return m;});
+
+/* ---------- 建物 ---------- */
+function prism(w,d,h){
+  const s=new THREE.Shape();s.moveTo(-d/2,0);s.lineTo(d/2,0);s.lineTo(0,h);s.closePath();
+  const g=new THREE.ExtrudeGeometry(s,{depth:w,bevelEnabled:false});g.translate(0,0,-w/2);g.rotateY(Math.PI/2);return g;
+}
+function roof(p,x,y,z,w,d,h){
+  const g=new THREE.Group();g.position.set(x,y,z);p.add(g);
+  add(prism(w+1,d+1.2,h),C.roof,0,0,0,g);
+  add(prism(w+.7,d+.9,h*.98),C.snow,0,.32,0,g);
+  return g;
+}
+// 屋根が上がり、手前の壁が沈んで中が見える蔵
+function openKura(tag,x,z,w,d,h){
+  const g=group(tag,x,z),T=.3;
+  box(w,.2,d,C.floor,0,0,0,g);
+  for(let i=1;i<w;i+=1)box(.04,.02,d-.6,0x7d5a34,-w/2+i,.2,0,g,false);
+  const wall=(ww,dd,px,pz,pp)=>{const s=new THREE.Group();s.position.set(px,0,pz);pp.add(s);box(ww,h,dd,C.wall,0,0,0,s);box(ww+.06,h*.34,dd+.06,C.board,0,0,0,s);return s;};
+  wall(w,T,0,-d/2,g);wall(T,d,-w/2,0,g);
+  const front=new THREE.Group();g.add(front);
+  const a=wall(w,T,0,d/2,front),b=wall(T,d,w/2,0,front);
+  for(let i=-1;i<=1;i++)box(1.2,1.1,.08,LIT,i*w*.28,h*.5,T/2,a,false);
+  for(let i=-1;i<=1;i+=2)box(.08,1.1,1.2,LIT,T/2,h*.5,i*d*.22,b,false);
+  const top=roof(g,0,h,0,w,d,d*.3);
+  const lamp=new THREE.PointLight(0xffc878,0,w*1.9,1.6);lamp.position.set(1.5,h+1.4,1.5);g.add(lamp);
+  return {g,set(o){front.position.y=-o*(h+.3);front.visible=o<.995;top.position.y=h+o*16;top.visible=o<.97;lamp.intensity=o*.82;}};
+}
+const A=openKura('酒母室',0,0,15,12,5);
+const B=openKura('仕込み蔵',25,-3,17,13,7);
+
+const STEAM=group('釜場',-7,-13);
+box(8,3.4,6,C.wall,0,0,0,STEAM);box(8.1,1.1,6.1,C.board,0,0,0,STEAM);
+for(let i=-1;i<=1;i+=2)box(1,.9,.08,LIT,i*2,1.7,3.02,STEAM,false);
+roof(STEAM,0,3.4,0,8,6,1.9);box(.9,3.2,.9,C.stone,2.4,3.6,-1,STEAM);
+const puffs=[];
+for(let i=0;i<16;i++){const p=new THREE.Mesh(new THREE.IcosahedronGeometry(.4,0),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,flatShading:true,roughness:1,depthWrite:false}));p.userData.l=i/16;STEAM.add(p);puffs.push(p);}
+
+/* 木 */
+function fir(x,z,s){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rnd()*3;scene.add(g);
+  box(.35*s,.9*s,.35*s,C.trunk,0,0,0,g);
+  for(let i=0;i<3;i++){const r=(1.35-i*.33)*s,y=(1.5+i*.85)*s;add(new THREE.ConeGeometry(r,1.4*s,7),C.fir,0,y,0,g);add(new THREE.ConeGeometry(r*.72,.8*s,7),C.snow,0,y+.36*s,0,g);}
+}
+[[-26,4],[-28,12],[-10,17],[4,17],[14,16],[28,16],[38,9],[40,-6],[12,-13],[4,-18],[18,-17],[30,-17],[-15,-9],[-32,-2],[-34,18],[45,14],[-1,-14],[37,-14],[10,8.2],[-25,-11]]
+  .forEach(([x,z])=>fir(x,z,.9+rnd()*.6));
+
+/* ---------- タンク ---------- */
+const D=Math.PI/180;
+function closedTank(p,x,z,r,h){add(new THREE.CylinderGeometry(r,r,h,28),M(C.tank,{roughness:.5}),x,.2+h/2,z,p);add(new THREE.CylinderGeometry(r+.03,r+.03,.18,28),C.band,x,.2+h*.78,z,p);add(new THREE.CylinderGeometry(r*.5,r+.02,.35,28),M(C.tank,{roughness:.5}),x,.2+h+.17,z,p);}
+// カメラ側を切り欠いて中身が見えるタンク
+function cutTank(tag,p,x,z,r,h){
+  const g=group(tag,x,z,p);g.position.y=.2;
+  const S=100*D,L=250*D,m=M(C.tank,{roughness:.55,side:THREE.DoubleSide});
+  add(new THREE.CylinderGeometry(r,r,h,56,1,true,S,L),m,0,h/2,0,g);
+  add(new THREE.CylinderGeometry(r-.14,r-.14,h,56,1,true,S,L),m,0,h/2,0,g,false);
+  const ring=add(new THREE.RingGeometry(r-.14,r,56,1,S-90*D,L),m,0,h,0,g,false);ring.rotation.x=-Math.PI/2;
+  [S,S+L].forEach(a=>{const e=box(.14,h,.03,C.tank,Math.sin(a)*(r-.07),0,Math.cos(a)*(r-.07),g,false);e.rotation.y=a-Math.PI/2;});
+  add(new THREE.CylinderGeometry(r,r,.16,56),m,0,.08,0,g);
+  const bd=add(new THREE.CylinderGeometry(r+.04,r+.04,.2,56,1,true,S,L),M(C.band,{side:THREE.DoubleSide}),0,h*.8,0,g,false);
+  const lm=new THREE.MeshStandardMaterial({color:0xd9d2bd,emissive:0x3a3428,transparent:true,opacity:.3,roughness:.4,depthWrite:false});
+  const liq=new THREE.Mesh(new THREE.CylinderGeometry(r-.17,r-.17,1,56),lm);liq.renderOrder=5;g.add(liq);
+  const sm=new THREE.MeshBasicMaterial({color:0xf2ead6,transparent:true,opacity:.26,depthWrite:false}),sf=new THREE.Mesh(new THREE.CircleGeometry(r-.17,56),sm),rm=new THREE.Mesh(new THREE.RingGeometry(r-.23,r-.17,56),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85,depthWrite:false}));
+  [sf,rm].forEach(m=>{m.rotation.x=-Math.PI/2;m.renderOrder=6;g.add(m);});
+  return {g,liq,lm,sm,r,h,level(v){sf.position.y=.17+v;rm.position.y=.175+v;sf.visible=rm.visible=v>.01;liq.scale.y=Math.max(v,.001);liq.position.y=.16+v/2;liq.visible=v>.01;}};
+}
+const MOTO=cutTank('きもとのタンク',A.g,-2.4,2,2.3,3.8);
+const SOKU=cutTank('速醸のタンク',A.g,2.9,-2.6,2.3,3.8);
+closedTank(A.g,-5.8,-4.2,1.1,2.4);closedTank(A.g,-3,-4.4,1.1,2.4);
+box(3.4,.16,.8,C.wood,-6.9,2.9,.8,A.g);for(let i=0;i<3;i++)add(new THREE.CylinderGeometry(.3,.25,.5,12),C.wood,-6.9,3.32,-.1+i*.8,A.g);
+const BIG=cutTank('もろみのタンク',B.g,0,.8,3.6,6);
+closedTank(B.g,-5.9,-4,1.9,5);closedTank(B.g,-1.5,-4.7,1.5,5);closedTank(B.g,5.8,-3.8,1.9,5);
+
+/* ---------- 菌 ---------- */
+const POP={ // スクロール位置(工程番号)に対する増え方。形は模式的なもの
+  W:f=>ss(2.25,2.7,f)*(1-ss(2.95,3.45,f)),
+  N:f=>ss(2.5,3.05,f)*(1-ss(3.5,3.95,f)),
+  L:f=>ss(3.4,3.95,f)*(1-ss(4.22,4.52,f)),
+  Y:f=>.12*ss(4.64,4.74,f)+.88*ss(4.74,5.25,f)-.45*ss(5.6,6.1,f)
+};
+const glow=(c,i)=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:i,roughness:.6});
+function merge(list){const pos=[],nor=[];list.forEach(g=>{g=g.toNonIndexed();pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);});const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));o.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));return o;}
+const sph=(r,x,y,z)=>{const g=new THREE.SphereGeometry(r,14,10);g.translate(x,y,z);return g;};
+const rodGeo=(()=>{const c=new THREE.CylinderGeometry(.085,.085,.3,10);return merge([c,sph(.085,0,.15,0),sph(.085,0,-.15,0)]);})();
+const pairGeo=merge([sph(.11,-.1,0,0),sph(.11,.1,0,0)]);
+const yeastGeo=merge([sph(.2,0,0,0),sph(.11,.21,.12,0)]);
+const wildGeo=new THREE.IcosahedronGeometry(.17,0);
+const dummy=new THREE.Object3D();
+function swarm(tank,geo,mat,n,lv){
+  const im=new THREE.InstancedMesh(geo,mat,n);im.frustumCulled=false;im.renderOrder=2;tank.g.add(im);
+  const it=[];for(let i=0;i<n;i++){const a=rnd()*6.283,r=Math.sqrt(rnd())*(tank.r-.5);it.push({x:Math.sin(a)*r,z:Math.cos(a)*r,y:.45+rnd()*(lv-.6),a:rnd()*6.283,b:rnd()*6.283,s:.8+rnd()*.45,v:.5+rnd()*.7});}
+  return (pop,t,big=1,amp=1)=>{
+    im.visible=pop>.001;if(!im.visible)return;
+    it.forEach((q,i)=>{
+      dummy.position.set(q.x+Math.sin(t*q.v+q.a)*.14*amp,q.y+Math.sin(t*q.v*.8+q.b)*.16*amp,q.z+Math.cos(t*q.v*.9+q.a)*.14*amp);
+      dummy.rotation.set(q.a+t*.2*q.v*amp,q.b,q.a*.7+t*.15*amp);
+      dummy.scale.setScalar(Math.max(clamp(pop*n-i)*q.s*big,.0001));
+      dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);
+    });
+    im.instanceMatrix.needsUpdate=true;
+  };
+}
+const LV=3.1;
+const sW=swarm(MOTO,wildGeo,glow(C.wild,.35),34,LV),sN=swarm(MOTO,rodGeo,glow(C.nit,.5),90,LV),
+      sL=swarm(MOTO,pairGeo,glow(C.lac,.5),95,LV),sY=swarm(MOTO,yeastGeo,glow(C.yea,.16),70,LV);
+const sSY=swarm(SOKU,yeastGeo,glow(C.yea,.16),70,LV),sSL=swarm(SOKU,new THREE.SphereGeometry(.07,8,6),glow(C.lac,.7),60,LV);
+const sBig=swarm(BIG,yeastGeo,glow(C.yea,.16),130,5),bigSwarm=BIG.g.children[BIG.g.children.length-1];
+// 速醸: 乳酸を注ぐ小瓶
+const JUG=new THREE.Group();SOKU.g.add(JUG);
+add(new THREE.CylinderGeometry(.34,.34,.8,16),M(C.lac,{emissive:C.lac,emissiveIntensity:.35}),0,0,0,JUG);add(new THREE.CylinderGeometry(.14,.24,.34,12),C.tank,0,.55,0,JUG);
+const drops=[0,.33,.66].map(o=>{const m=add(new THREE.SphereGeometry(.1,10,8),M(C.lac,{emissive:C.lac,emissiveIntensity:.7}),0,0,0,SOKU.g,false);m.userData.o=o;return m;});
+// 仕込み: 落ちてくる米と麹
+const riceN=70,rice=new THREE.InstancedMesh(new THREE.SphereGeometry(.09,6,5),M(0xfffaf0,{emissive:0xfffaf0,emissiveIntensity:.35}),riceN),riceD=[];
+rice.frustumCulled=false;MOTO.g.add(rice);for(let i=0;i<riceN;i++){const a=rnd()*6.28,r=Math.sqrt(rnd())*1.5;riceD.push([Math.sin(a)*r,Math.cos(a)*r,rnd()]);}
+
+/* 雪 */
+const snowN=420,snowP=new Float32Array(snowN*3);for(let i=0;i<snowN;i++){snowP[i*3]=(rnd()-.5)*110;snowP[i*3+1]=rnd()*40;snowP[i*3+2]=(rnd()-.5)*110;}
+const snowG=new THREE.BufferGeometry();snowG.setAttribute('position',new THREE.BufferAttribute(snowP,3));
+const snowM=new THREE.PointsMaterial({color:0xffffff,size:3.2*renderer.getPixelRatio(),sizeAttenuation:false,transparent:true,opacity:.75,depthWrite:false});
+const flake=document.createElement('canvas');flake.width=flake.height=32;{const g=flake.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'#fff');r.addColorStop(.5,'rgba(255,255,255,.8)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,32,32);}
+snowM.map=new THREE.CanvasTexture(flake);
+const snow=new THREE.Points(snowG,snowM);snow.frustumCulled=false;scene.add(snow);
+
+/* ---------- カメラの道のり ---------- */
+const STOPS=[
+  {p:[-3,2,-7.5],z:.42},{p:[-15,2,-3],z:.86},{p:[-2,1.6,1.6],z:1.75},
+  {p:[-2.4,1.15,2],z:2.95},{p:[-2.4,1.15,2],z:2.95},{p:[-2.4,1.15,2],z:2.95},{p:[-2.4,1.15,2],z:2.75},
+  {p:[.2,1.9,-.3],z:2.05},{p:[25,3,-2.2],z:1.5},{p:[4,2,-7],z:.45}
+];
+const sections=[...document.querySelectorAll('main section')];
+const rail=document.getElementById('rail');
+const goto=i=>{const s=sections[i];scrollTo({top:s.offsetTop+s.offsetHeight/2-innerHeight/2,behavior:reduce?'auto':'smooth'});};
+const railBtns=sections.map((s,i)=>{
+  const li=document.createElement('li'),b=document.createElement('button');
+  b.innerHTML=`<span class="lb">${s.dataset.label}</span><span class="dot"></span>`;b.setAttribute('aria-label',s.dataset.label);
+  b.onclick=()=>goto(i);li.appendChild(b);rail.appendChild(li);return b;
+});
+function scrollIndex(){
+  const vc=scrollY+innerHeight/2,c=sections.map(s=>s.offsetTop+s.offsetHeight/2);
+  if(vc<=c[0])return 0;
+  for(let i=0;i<c.length-1;i++)if(vc<c[i+1])return i+(vc-c[i])/(c[i+1]-c[i]);
+  return c.length-1;
+}
+function pathAt(f){
+  const i=Math.min(Math.floor(f),STOPS.length-2),t=ss(.18,.82,f-i),a=STOPS[i],b=STOPS[i+1];
+  const p=new THREE.Vector3().fromArray(a.p).lerp(new THREE.Vector3().fromArray(b.p),t);
+  const hop=p.clone().set(a.p[0]-b.p[0],0,a.p[2]-b.p[2]).length();
+  return {p,z:THREE.MathUtils.lerp(a.z,b.z,t)*(1-(hop>6?.25:0)*Math.sin(Math.PI*t))};
+}
+
+/* ---------- 主役の交代グラフ ---------- */
+const F0=2.4,F1=6.35,hud=document.getElementById('hud'),curL=document.getElementById('cur'),lead=document.getElementById('lead');
+[['pN','N'],['pL','L'],['pY','Y']].forEach(([id,k])=>{let d='M0 76';for(let i=0;i<=120;i++){const f=F0+(F1-F0)*i/120;d+=` L${(i/120*400).toFixed(1)} ${(76-POP[k](f)*66).toFixed(1)}`;}document.getElementById(id).setAttribute('d',d+' L400 76Z');});
+
+/* ---------- レイアウト・ポインタ ---------- */
+let mobile=false;
+function resize(){
+  const w=innerWidth,h=innerHeight,a=w/h;renderer.setSize(w,h,false);mobile=w<=760||a<=.8;
+  const half=mobile?HALF*1.35:HALF;
+  camera.left=-half*a;camera.right=half*a;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();
+}
+addEventListener('resize',resize);resize();
+const ndc=new THREE.Vector2(),ptr={x:-1,y:-1};let px=0,py=0;
+const tip=document.getElementById('tip'),ray=new THREE.Raycaster();let hovered=null;
+addEventListener('pointermove',e=>{ptr.x=e.clientX;ptr.y=e.clientY;ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);});
+const tagOf=o=>{while(o){if(o.userData.tag)return o.userData.tag;o=o.parent;}return null;};
+const shown=o=>{while(o){if(!o.visible)return false;o=o.parent;}return true;};
+
+/* ---------- 店頭モード: 全体を約45秒で一周 ---------- */
+if(AUTO){history.scrollRestoration='manual';let i=0;const wait=[4000,4200,4800,4800,5200,4800,4800,5200,5000,4600];
+  const next=()=>setTimeout(()=>{i=(i+1)%sections.length;goto(i);next();},wait[i]);next();}
+
+/* ---------- ループ ---------- */
+const steps=[...document.querySelectorAll('#steps li')];
+const cur={p:new THREE.Vector3().fromArray(STOPS[0].p),z:STOPS[0].z};
+const clock=new THREE.Clock();let last=-1,frame=0,bigT=0,fs=0;
+const sWarm=new THREE.Color(0xf2ead6),sCold=new THREE.Color(0xa9d6f5),cWarm=new THREE.Color(0xd9d2bd),cAcid=new THREE.Color(0xe0c070),cCold=new THREE.Color(0x8fc3e8),eWarm=new THREE.Color(0x3a3428),eCold=new THREE.Color(0x1f4a68);
+function frameAt(f,dt,t,k){
+  const tgt=pathAt(f);if(mobile)tgt.z*=1-.2*(1-ss(0,.8,f))-.32*ss(6.3,6.9,f)*(1-ss(7.2,7.7,f));cur.p.lerp(tgt.p,k);cur.z+=(tgt.z-cur.z)*k;
+  px+=((AUTO?0:ndc.x)-px)*.05;py+=((AUTO?0:ndc.y)-py)*.05;
+  const yaw=Math.PI/4+(reduce?0:px*.1),pitch=35.264*D+(reduce?0:py*.04),R=70,look=cur.p.clone();
+  if(mobile){look.add(new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)).multiplyScalar(5.2/cur.z*Math.min(1,f)));look.y+=(1-ss(0,.8,f))*30;}
+  else look.add(new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)).multiplyScalar(-(innerWidth/innerHeight)*4/cur.z));
+  camera.position.set(look.x+R*Math.cos(pitch)*Math.sin(yaw),look.y+R*Math.sin(pitch),look.z+R*Math.cos(pitch)*Math.cos(yaw));
+  camera.lookAt(look);camera.zoom=cur.z;camera.updateProjectionMatrix();
+  moon.position.set(cur.p.x+26,cur.p.y+44,cur.p.z+6);moon.target.position.copy(cur.p);
+
+  const oA=ss(1.35,1.9,f)*(1-ss(7.3,7.75,f)),oB=ss(7.35,7.9,f)*(1-ss(8.25,8.75,f));
+  A.set(oA);B.set(oB);
+  snow.visible=Math.max(oA,oB)<.98;snowM.opacity=.75*(1-Math.max(oA,oB));
+
+  // 酒母タンク
+  const fill=ss(1.75,2.2,f);MOTO.level(.5+(LV-.5)*fill);
+  const acid=ss(3.5,4.2,f),cold=ss(5.5,6,f)*(1-ss(6.5,6.9,f));
+  MOTO.lm.color.copy(cWarm).lerp(cAcid,acid*.8).lerp(cCold,cold);MOTO.lm.emissive.copy(eWarm).lerp(eCold,cold);MOTO.lm.opacity=.28+.1*cold;MOTO.sm.color.copy(sWarm).lerp(sCold,cold);MOTO.sm.opacity=.26+.14*cold;
+  sW(POP.W(f),t);sN(POP.N(f),t);sL(POP.L(f),t);sY(POP.Y(f),t,1+.25*ss(5.6,6.1,f),1-.7*cold);
+  const rv=ss(1.5,1.8,f)*(1-ss(2.3,2.55,f));rice.visible=rv>.01;
+  if(rice.visible){riceD.forEach((r,i)=>{const u=(r[2]+t*.38)%1;dummy.position.set(r[0],6.2-u*(6.2-LV*.75),r[1]);dummy.rotation.set(0,0,0);dummy.scale.set(1,1.5,1).multiplyScalar(i/riceN<rv?1:.0001);dummy.updateMatrix();rice.setMatrixAt(i,dummy.matrix);});rice.instanceMatrix.needsUpdate=true;}
+
+  // 速醸タンク(比べる場面だけ)
+  const so=ss(6.3,6.7,f)*(1-ss(7.4,7.6,f));SOKU.g.visible=so>.01;SOKU.g.scale.setScalar(Math.max(so,.001));
+  if(SOKU.g.visible){SOKU.level(LV);sSY(.85,t);sSL(1,t);JUG.position.set(.2,5.5,.2);JUG.rotation.z=2.2;
+    drops.forEach(d=>{const u=(d.userData.o+t*.6)%1;d.position.set(-.35,5.1-u*2,.2);});}
+
+  // 三段仕込み
+  bigT=oB>.6?bigT+dt:0;
+  const cyc=reduce?9:Math.min(bigT%9.5,8.4),st=Math.min(Math.floor(cyc/1.7),3),part=ss(0,.5,cyc/1.7-st),LVS=[.55,1.4,2.9,5];
+  const lv=st>=3&&cyc>6.8?LVS[3]:(st===0?LVS[0]*Math.max(part,.02):LVS[st-1]+(LVS[st]-LVS[st-1])*part);
+  BIG.level(lv);sBigUpdate(lv,t);
+  steps.forEach((s,i)=>s.classList.toggle('on',oB>.5&&i<=st));
+
+  if(!reduce||frame===0){
+    puffs.forEach((p,i)=>{p.userData.l=(p.userData.l+dt*.22)%1;const l=p.userData.l;p.position.set(2.4+Math.sin(l*6+i)*.3+l*1.6,7+l*5,-1);p.scale.setScalar(.6+l*2);p.material.opacity=.6*(1-l);});
+    for(let i=0;i<snowN;i++){let y=snowP[i*3+1]-dt*(2+(i%5)*.4);if(y<0)y+=40;snowP[i*3+1]=y;snowP[i*3]+=Math.sin(t*.6+i)*dt*.4;}snowG.attributes.position.needsUpdate=true;
+    glints.forEach(m=>{const u=(m.userData.o+t*.045)%1,p=stream.getPoint(u),q=stream.getTangent(u);m.position.set(p.x+Math.sin(m.userData.o*40)*.4,.08,p.z);m.rotation.set(-Math.PI/2,Math.atan2(q.x,q.z)+Math.PI/2,0);});
+    rings.forEach(m=>{const u=(m.userData.o+t*.35)%1;m.scale.setScalar(.15+u);m.material.opacity=.8*(1-u);});
+  }
+  hud.classList.toggle('on',f>2.62&&f<6.4);
+  const cx=clamp((f-F0)/(F1-F0))*400;curL.setAttribute('x1',cx);curL.setAttribute('x2',cx);
+  lead.textContent=f<3.6?'硝酸還元菌':f<4.42?'乳酸菌':f<4.72?'だれもいない':'酵母';
+}
+function sBigUpdate(lv,t){sBig(1,t);const g=bigSwarm;g.scale.y=Math.max(lv/5,.02);g.position.y=.05;}
+
+function tick(){
+  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+  const f=scrollIndex();fs+=(f-fs)*(reduce?1:1-Math.pow(.004,dt));
+  frameAt(fs,dt,reduce?0:t,reduce?1:1-Math.pow(.0015,dt));
+  const idx=Math.round(f);
+  if(idx!==last){railBtns.forEach((b,i)=>b.setAttribute('aria-current',i===idx));last=idx;}
+  if(frame++%4===0&&ptr.x>=0&&!AUTO){
+    const el=document.elementFromPoint(ptr.x,ptr.y);let tag=null;
+    if(el&&(el===canvas||['SECTION','MAIN','BODY','HTML'].includes(el.tagName))){ray.setFromCamera(ndc,camera);const h=ray.intersectObjects(hoverables,true).find(h=>shown(h.object));tag=h?tagOf(h.object):null;}
+    if(tag!==hovered){hovered=tag;if(tag)tip.textContent=tag;tip.style.opacity=tag?1:0;}
+  }
+  if(hovered){tip.style.left=ptr.x+'px';tip.style.top=ptr.y+'px';}
+  renderer.render(scene,camera);
+  requestAnimationFrame(tick);
+}
+tick();
+})();
+</script>
+</body>
+</html>

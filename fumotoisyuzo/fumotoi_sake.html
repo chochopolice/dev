@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>きもとの三本（麓井酒造さま向け 提案サンプル・非公式）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap" rel="stylesheet">
+<style>
+@property --bg1 { syntax:'<color>'; inherits:true; initial-value:#ffffff; }
+@property --bg2 { syntax:'<color>'; inherits:true; initial-value:#dfe6da; }
+@property --ink { syntax:'<color>'; inherits:true; initial-value:#1d1b16; }
+@property --accent { syntax:'<color>'; inherits:true; initial-value:#7a5a08; }
+
+:root{
+  --bg1:#ffffff; --bg2:#dfe6da; --ink:#1d1b16; --accent:#7a5a08; color-scheme:light;
+  --mincho:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+  --gothic:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  transition:--bg1 .9s ease, --bg2 .9s ease, --ink .9s ease, --accent .9s ease;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  height:100%;margin:0;overflow:hidden;
+  background:var(--bg2);color:var(--ink);
+  font-family:var(--gothic);font-weight:500;
+}
+canvas#stage{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
+canvas#stage.drag{cursor:grabbing}
+
+header{
+  position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);
+  display:flex;justify-content:space-between;align-items:center;
+  padding:22px clamp(18px,4vw,48px);z-index:2;
+}
+.head{display:flex;align-items:baseline;gap:18px}
+.brand{font-family:var(--mincho);font-weight:800;font-size:1.15rem;letter-spacing:.12em;color:inherit;text-decoration:none}
+.brand:hover{color:var(--accent)}
+.sample{font-size:.8rem}
+nav{display:flex;gap:6px}
+nav button{
+  font-family:var(--mincho);font-weight:800;font-size:1.05rem;
+  width:44px;height:44px;border-radius:50%;
+  border:1px solid transparent;background:transparent;color:var(--ink);
+  opacity:.75;cursor:pointer;transition:opacity .3s,border-color .3s;
+}
+nav button:hover{opacity:.9}
+nav button[aria-current="true"]{opacity:1;border-color:var(--ink)}
+nav button:focus-visible,.cta:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+.name{
+  position:fixed;z-index:1;left:clamp(18px,9vw,140px);top:50%;transform:translateY(-50%);
+  display:flex;gap:18px;align-items:flex-start;pointer-events:none;
+}
+.kanji{
+  font-family:var(--mincho);font-weight:800;
+  font-size:clamp(6rem,30vh,15rem);line-height:1;margin:0;
+}
+.yomi{writing-mode:vertical-rl;font-family:var(--mincho);font-weight:600;font-size:1rem;letter-spacing:.5em;opacity:.8;margin-top:.4em}
+
+.info{
+  position:fixed;z-index:1;right:clamp(18px,7vw,120px);top:50%;transform:translateY(-50%);
+  width:min(330px,30vw);
+}
+.type{font-family:var(--mincho);font-weight:800;font-size:1.6rem;line-height:1.4;margin:0 0 4px;text-wrap:balance}
+.type span{display:inline-block}
+.cat{margin:0 0 14px;color:var(--accent);font-size:.95rem}
+.desc{font-size:.97rem;line-height:1.9;margin:0 0 20px}
+dl{margin:0 0 26px;display:grid;grid-template-columns:auto 1fr;gap:8px 20px;font-size:.93rem}
+dt{opacity:.8}
+[hidden]{display:none!important}
+dd{margin:0;font-weight:500}
+.cta{
+  display:inline-block;font:inherit;font-weight:500;font-size:.9rem;
+  padding:13px 28px;border-radius:3px;border:1px solid var(--ink);
+  background:var(--ink);color:#fff;cursor:pointer;text-decoration:none;
+  transition:background .3s,color .3s;
+}
+.cta:hover{background:transparent;color:var(--ink)}
+
+.fade{transition:opacity .35s ease}
+.fade.out{opacity:0}
+
+footer{
+  position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);
+  padding:20px clamp(18px,4vw,48px);display:flex;justify-content:space-between;
+  font-size:.8rem;opacity:.9;z-index:1;pointer-events:none;gap:20px;
+}
+.count{white-space:nowrap;font-family:var(--mincho);font-weight:600;font-size:.95rem}
+
+.nogl{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:24px}
+
+@media (min-width:761px) and (max-height:720px){
+  .info{width:min(400px,33vw);right:clamp(18px,4vw,60px);top:52%}
+  .type{font-size:1.4rem}.cat{margin-bottom:8px}
+  .desc{font-size:.9rem;line-height:1.75;margin-bottom:12px}
+  dl{grid-template-columns:auto 1fr auto 1fr;gap:6px 14px;font-size:.86rem;margin-bottom:16px}
+  dl #sale{grid-column:2/-1}
+  .cta{padding:10px 24px}
+  footer{padding-bottom:12px}footer .hint{display:none}
+}
+@media (max-width:760px){
+  header{padding:12px 16px}
+  .head{flex-direction:column;gap:2px}
+  .sample{font-size:.74rem;white-space:nowrap}.sample .lg{display:none}
+  .name{top:84px;transform:none;left:18px;gap:8px}
+  .kanji{font-size:clamp(4rem,13vh,6.5rem)}
+  .yomi{font-size:.85rem}
+  .info{right:18px;left:18px;top:auto;bottom:58px;transform:none;width:auto}
+  .type{font-size:1.3rem}
+  .cat{margin-bottom:8px;font-size:.88rem}
+  .desc{font-size:.88rem;line-height:1.75;margin-bottom:12px}
+  dl{grid-template-columns:auto 1fr auto 1fr;font-size:.84rem;gap:5px 12px;margin-bottom:14px}
+  dl #sale{grid-column:2/-1}
+  .cta{padding:11px 22px}
+  footer{padding:12px 16px;font-size:.72rem;align-items:flex-end}
+  footer .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  :root{transition:none}
+  .fade{transition:none}
+}
+</style>
+</head>
+<body>
+<canvas id="stage" tabindex="0" aria-label="日本酒の瓶の3D表示。ドラッグで回転、上下スクロールで銘柄を切り替え"></canvas>
+
+<header>
+  <div class="head"><a class="brand" href="./fumotoi_kimotonomichi.html">きもとの道</a><span class="sample"><span class="lg">麓井酒造さま向けの</span>提案サンプル（非公式）</span></div>
+  <nav aria-label="銘柄">
+    <button data-i="0" aria-label="麓井の圓 きもと純米本辛 1800ml">圓</button>
+    <button data-i="1" aria-label="麓井 ジューシー純吟（生） 720ml">純</button>
+    <button data-i="2" aria-label="フモトヰ 夏純吟 1800ml">夏</button>
+  </nav>
+</header>
+
+<div class="name fade" id="name">
+  <div class="kanji" id="kanji" aria-hidden="true">圓</div>
+  <div class="yomi" id="yomi" aria-hidden="true">まどか</div>
+</div>
+
+<section class="info fade" id="info" aria-live="polite">
+  <h1 class="type" id="type"></h1>
+  <p class="cat" id="cat"></p>
+  <p class="desc" id="desc"></p>
+  <dl>
+    <dt>原料米</dt><dd id="rice"></dd>
+    <dt>精米歩合</dt><dd id="polish"></dd>
+    <dt>日本酒度</dt><dd id="smv"></dd>
+    <dt>酸度</dt><dd id="acid"></dd>
+    <dt>アルコール</dt><dd id="alc"></dd>
+    <dt>容量</dt><dd id="vol"></dd>
+    <dt>販売</dt><dd id="sale"></dd>
+  </dl>
+  <a class="cta" id="cta" target="_blank" rel="noopener">公式の商品ページへ</a>
+</section>
+
+<footer>
+  <span class="hint">ドラッグで瓶を回し、スクロールで次の一本へ</span>
+  <span>瓶は商品写真の寸法をもとにした3D、ラベルの絵柄は仮のものです。20歳未満の飲酒は法律で禁止されています。</span>
+  <span class="count" id="count">1 / 3</span>
+</footer>
+
+<div class="nogl" id="nogl"><p>この端末では3D表示を読み込めませんでした。別のブラウザで開き直してください。</p></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(async function(){
+/* 寸法は公式の商品写真(800×1200)から読み取った値。単位は写真の画素。
+   prof: [底からの高さ, 半径]  /  art: ラベル画像の差し込み口(例 'labels/maru_front.png')。空なら仮ラベルを描く */
+const SAKES=[
+ {kanji:'圓',yomi:'まどか',name:'麓井の圓 きもと純米本辛',type:'純米酒',rice:'美山錦',polish:'55%',smv:'+10',acid:'1.6',alc:'16度',vol:'1800ml',sale:'通年',
+  desc:'こくはやわらかく、切れは軽快。本格辛口の純米酒です。蔵元が「きもとの良さが分かる一本」としてすすめる酒の、一升瓶です。',
+  url:'https://fumotoi.co.jp/products/296/',bg1:'#ffffff',bg2:'#dde6d6',ink:'#1d1b16',accent:'#7a5a08',
+  H:3.35,px:955,fill:701,tint:[.80,.935,.37],edge:[.10,.23,.05],base:.8,cap:'black',
+  prof:[[0,96],[2,104],[5,110],[10,114.5],[15,117.5],[20,120],[28,122.5],[38,124.5],[52,125.6],[70,126],[411,126],[425,125.6],[439,125],[453,124],[467,122.5],[481,120.5],[495,118.3],[509,115.8],[523,113],[537,110],[551,106.7],[565,102.9],[579,98.5],[593,93.3],[607,88],[621,83],[635,78.4],[649,73.9],[663,69.8],[677,66],[691,62.3],[705,59],[737,52.2],[761,48],[785,44.4],[805,41.6],[825,39.4],[845,37],[865,35.4],[874,35],[878,38],[884,38.4],[888,35.4],[893,34]],
+  capY:[892,955],capR:37,
+  decals:[{id:'shoulder',w:236,h:104,y:586,drop:[22,46]},{id:'seal',w:120,h:92,y:444},{id:'front',w:500,h:288,y:201}],art:{}},
+ {kanji:'純',yomi:'じゅん',name:'麓井 ジューシー純吟（生）',type:'純米吟醸の生酒',rice:'出羽の里',polish:'60%',smv:'−6〜−10',acid:'2.4〜2.6',alc:'14度',vol:'720ml',sale:'通販の虎ECサイト限定・要冷蔵',
+  desc:'「ジューシー純吟」を、火入れをせずに詰めた生酒。搾りたての果実を思わせる、みずみずしい甘酸っぱさです。',
+  url:'https://fumotoi.co.jp/products/1156/',bg1:'#ffffff',bg2:'#f1e8c4',ink:'#1f1a10',accent:'#7a5a00',
+  H:2.95,px:1027,fill:0,tint:[.60,.785,.47],edge:[.21,.35,.20],base:.42,cap:'navy',
+  prof:[[0,80],[1,92],[4,101],[8,107],[13,112],[18,116],[23,118.5],[28,121],[38,124.5],[48,127.5],[58,130],[72,131.3],[99,131.6],[463,132.3],[491,131.6],[505,130.6],[519,129.2],[533,127.4],[547,125],[561,122.2],[575,119],[589,115.3],[603,111],[617,106.4],[631,102],[645,97.4],[659,93],[673,89],[693,83],[717,77],[741,72],[765,67.6],[789,63],[813,59],[833,56.5],[853,54],[873,52],[893,50],[913,48.4],[933,46.7],[953,46],[966,45]],
+  capY:[963,1027],capR:52.5,
+  decals:[{id:'strip',w:80,h:276,y:512,x:-4,rot:-.785},{id:'front',w:180,h:285,y:253}],art:{}},
+ {kanji:'夏',yomi:'なつ',name:'フモトヰ 夏純吟',type:'純米吟醸酒',rice:'出羽燦々',polish:'55%',smv:'+2',acid:'1.6',alc:'16度',vol:'1800ml',sale:'5月〜8月',
+  desc:'やわらかく、すっきり。夏に向けた純米吟醸です。蔵元のおすすめは、岩ガキやだだちゃ豆と合わせる山形の夏。',
+  url:'https://fumotoi.co.jp/products/390/',bg1:'#ffffff',bg2:'#d3e4ef',ink:'#14202b',accent:'#1b5f8c',
+  H:3.35,px:963,fill:717,tint:[.975,.985,.98],edge:[.40,.44,.44],base:.55,cap:'foil',
+  prof:[[0,98],[2,104],[6,111],[10,114],[15,117],[20,120],[25,121.8],[30,123],[40,124.7],[52,126],[70,126.5],[388,126],[420,125.6],[436,124.8],[452,123.5],[468,121.5],[484,119.2],[500,116.6],[516,114],[532,110.5],[548,106.7],[564,102.6],[580,98],[596,92.6],[612,86.8],[628,81.6],[644,76.3],[660,71.4],[676,66.8],[692,62.5],[708,57.8],[724,52],[740,47],[756,43.4],[772,40.6],[788,38.4],[804,36.6],[830,35],[870,34.4]],
+  capY:[809,963],capR:37.5,
+  decals:[{id:'front',w:186,h:284,y:228}],art:{}}
+];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas=document.getElementById('stage');
+let renderer;
+try{if(!window.THREE)throw 0;renderer=new THREE.WebGLRenderer({canvas,antialias:true});}
+catch(e){document.getElementById('nogl').style.display='grid';return;}
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding=THREE.sRGBEncoding;
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(24,1,.1,100);
+const lin=h=>new THREE.Color(h).convertSRGBToLinear();
+
+/* ---------- 撮影スタジオ(金属の映り込み用) ---------- */
+(function(){
+  const c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d');
+  const v=g.createLinearGradient(0,0,0,512);v.addColorStop(0,'#c9ccd2');v.addColorStop(.5,'#7d8087');v.addColorStop(.52,'#d8d8d6');v.addColorStop(1,'#efefec');
+  g.fillStyle=v;g.fillRect(0,0,1024,512);
+  g.filter='blur(4px)';
+  g.fillStyle='#17181b';[[60,60,130,330],[330,40,46,360],[540,30,60,400],[778,40,52,400],[900,60,70,360]].forEach(b=>g.fillRect(...b));
+  g.fillStyle='#fff';[[205,70,95,300],[655,40,100,400],[845,60,40,360],[430,0,90,512]].forEach(b=>g.fillRect(...b));
+  const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;t.encoding=THREE.sRGBEncoding;
+  const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromEquirectangular(t).texture;t.dispose();pm.dispose();
+})();
+scene.add(new THREE.HemisphereLight(0xffffff,0xe9e6de,.62));
+const key=new THREE.DirectionalLight(0xffffff,.42);key.position.set(-3,4,5);scene.add(key);
+
+/* ---------- 背景と撮影台 ---------- */
+const U={c1:{value:new THREE.Color(SAKES[0].bg1)},c2:{value:new THREE.Color(SAKES[0].bg2)},res:{value:new THREE.Vector2(1,1)},ctr:{value:new THREE.Vector2(.5,.55)}};
+const BG=`uniform vec3 c1,c2;uniform vec2 res,ctr;vec3 bg(){vec2 p=gl_FragCoord.xy/res-ctr;p.x*=res.x/res.y;float d=length(p*vec2(1.,.82));vec3 c=mix(c1,c2,smoothstep(.16,1.05,d));
+  return c+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;}`;
+const back=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:U,depthTest:false,depthWrite:false,vertexShader:'void main(){gl_Position=vec4(position.xy,1.,1.);}',fragmentShader:BG+'void main(){gl_FragColor=vec4(bg(),1.);}'}));
+back.frustumCulled=false;back.renderOrder=-100;scene.add(back);
+// 映り込みの上に薄くかぶせる、つやのある台
+const table=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',fragmentShader:BG+'varying vec3 w;void main(){gl_FragColor=vec4(bg(),.80+.2*smoothstep(.3,2.6,w.z));}'}));
+table.rotation.x=-Math.PI/2;table.renderOrder=20;scene.add(table);
+
+/* ---------- ガラス: 光が通る厚みから色を決める(縁ほど厚く、濃くなる) ---------- */
+const GV='varying vec3 N,P;varying float h;void main(){h=position.y;vec4 w=modelMatrix*vec4(position,1.);P=w.xyz;N=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}';
+function absorb(s,side,k){
+  return new THREE.ShaderMaterial({side,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.ZeroFactor,blendDst:THREE.SrcColorFactor,
+    uniforms:{tint:{value:new THREE.Vector3(...s.tint)},edge:{value:new THREE.Vector3(...s.edge)},base:{value:s.base},lev:{value:s.fill*k},R:{value:126*k}},
+    vertexShader:GV,fragmentShader:`uniform vec3 tint,edge;uniform float base,lev,R;varying vec3 N,P;varying float h;
+    void main(){
+      vec3 V=normalize(cameraPosition-P),n=normalize(N);
+      vec3 nh=normalize(vec3(n.x,0.,n.z)),vh=normalize(vec3(V.x,0.,V.z));
+      float c=abs(dot(n,V)),ch=abs(dot(nh,vh));
+      float path=1./max(c,.17);
+      path+=base*1.9*exp(-h/(R*.13));                       // 底の厚いガラス
+      float air=lev>0.?smoothstep(lev-.004,lev+.004,h):0.;    // 液面より上
+      vec3 T=pow(tint,vec3(.5*path));
+      float e=1.-smoothstep(.02,mix(.42,.52,air),ch);        // 屈折で縁が暗く締まる
+      T*=mix(vec3(1.),pow(edge,vec3(.5)),e*e*(.92+.08*air));
+      float lens=smoothstep(.5,.72,ch)*(1.-smoothstep(.72,.93,ch));
+      T*=1.-.045*lens*(1.-air);
+      T*=mix(vec3(1.),vec3(.965,.97,.975),air);
+      gl_FragColor=vec4(T,1.);}`});
+}
+function shine(s){
+  return new THREE.ShaderMaterial({side:THREE.FrontSide,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcColorFactor,
+    vertexShader:GV,fragmentShader:`varying vec3 N,P;varying float h;
+    float box(vec2 a,vec2 c,vec2 s,float f){vec2 d=smoothstep(s+f,s-f,abs(a-c));return d.x*d.y;}
+    void main(){vec3 V=normalize(cameraPosition-P),n=normalize(N),r=reflect(-V,n);
+      float c=max(dot(n,V),0.),F=.05+.95*pow(1.-c,5.);
+      vec2 a=vec2(atan(r.x,r.z),asin(clamp(r.y,-1.,1.)));
+      float l=box(a,vec2(-1.02,.16),vec2(.22,.62),.12)*4.6+box(a,vec2(-.66,.16),vec2(.025,.6),.03)*1.6+box(a,vec2(1.18,.12),vec2(.075,.66),.04)*3.4+box(a,vec2(.0,1.15),vec2(1.2,.12),.1)*1.2;
+      gl_FragColor=vec4(vec3(min(F*l,.62)),1.);}`});
+}
+
+/* ---------- 形 ---------- */
+function curve(prof,k){ // 実測点を、行き過ぎの出ない補間でつなぐ
+  const n=prof.length,x=prof.map(p=>p[0]),y=prof.map(p=>p[1]),d=[],m=[];
+  for(let i=0;i<n-1;i++)d[i]=(y[i+1]-y[i])/(x[i+1]-x[i]);
+  m[0]=d[0];m[n-1]=d[n-2];for(let i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:2*d[i-1]*d[i]/(d[i-1]+d[i]);
+  const o=[new THREE.Vector2(0,x[0]*k)];
+  for(let i=0;i<n-1;i++){const h=x[i+1]-x[i],c=Math.max(3,Math.min(16,Math.round(h/8)));for(let j=0;j<c;j++){const t=j/c,a=t*t,b=a*t;o.push(new THREE.Vector2(((2*b-3*a+1)*y[i]+(b-2*a+t)*h*m[i]+(3*a-2*b)*y[i+1]+(b-a)*h*m[i+1])*k,(x[i]+h*t)*k));}}
+  o.push(new THREE.Vector2(y[n-1]*k,x[n-1]*k));return o;
+}
+const radiusAt=(prof,y)=>{if(y<=prof[0][0])return prof[0][1];for(let i=1;i<prof.length;i++)if(y<=prof[i][0]){const a=prof[i-1],b=prof[i];return a[1]+(b[1]-a[1])*(y-a[0])/(b[0]-a[0]);}return prof[prof.length-1][1];};
+// 瓶の曲面に沿わせてラベルを貼る
+function decalGeo(s,d,k){
+  const nx=72,ny=28,pos=[],uv=[],ix=[],dr=d.drop||[0,0],ro=d.rot||0,cs=Math.cos(ro),sn=Math.sin(ro);
+  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
+    const u=i/nx,v=j/ny,a=(u-.5)*d.w,b=(v-.5)*d.h;
+    const x=a*cs-b*sn+(d.x||0),y=a*sn+b*cs+d.y-(dr[0]+(dr[1]-dr[0])*v)*Math.pow((u-.5)*2,2);
+    const R=radiusAt(s.prof,y),t=x/R,q=(R+.55)*k;
+    pos.push(Math.sin(t)*q,y*k,Math.cos(t)*q);uv.push(u,v);
+    if(i<nx&&j<ny){const p=j*(nx+1)+i;ix.push(p,p+1,p+nx+2,p,p+nx+2,p+nx+1);}
+  }
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();return g;
+}
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function wrapText(str,ink,size,h){const c=document.createElement('canvas');c.width=2048;c.height=h;const g=c.getContext('2d');g.font=`500 ${size}px "Zen Kaku Gothic New",sans-serif`;g.fillStyle=ink;g.textBaseline='middle';let x=0;const w=g.measureText(str).width,n=Math.max(1,Math.floor(2048/w));g.save();g.scale(2048/(w*n),1);for(let i=0;i<n;i++)g.fillText(str,i*w,h/2);g.restore();const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t;}
+function screwCap(s,k,color){
+  const g=new THREE.Group(),y0=s.capY[0]*k,h=(s.capY[1]-s.capY[0])*k,R=s.capR*k;
+  const m=new THREE.MeshStandardMaterial({color:lin(color),metalness:.7,roughness:.3,envMapIntensity:1.5});
+  const L=[[0,1],[.80,1],[.93,.992],[.985,.965],[1,.93],[1,.735],[.975,.72],[.955,.70],[.955,.675],[.985,.66],[1,.645],[1,.27],[.975,.255],[.975,.235],[1,.22],[1,.13],[.975,.115],[.975,.095],[1,.08],[1.012,.03],[1,0],[.9,0]].reverse().map(([r,y])=>new THREE.Vector2(r*R,y0+y*h));
+  const geo=new THREE.LatheGeometry(L,240),p=geo.attributes.position;
+  // 上段のぎざぎざ(ローレット)
+  for(let i=0;i<p.count;i++){const yy=(p.getY(i)-y0)/h;if(yy>.73&&yy<.97){const a=Math.atan2(p.getZ(i),p.getX(i)),f=1-.013*(Math.round(a/(Math.PI*2)*240)%2?1:0);p.setX(i,p.getX(i)*f);p.setZ(i,p.getZ(i)*f);}}
+  geo.computeVertexNormals();g.add(new THREE.Mesh(geo,m));
+  const t=new THREE.Mesh(new THREE.CylinderGeometry(R*1.003,R*1.003,h*.27,96,1,true),new THREE.MeshStandardMaterial({map:wrapText('お酒は20歳になってから　あける　→　','#f4f5fa',60,96),transparent:true,roughness:.5}));
+  t.position.y=y0+h*.46;t.renderOrder=14;g.add(t);return g;
+}
+function foilCap(s,k){
+  const y0=s.capY[0]*k,h=(s.capY[1]-s.capY[0])*k,R=s.capR*k,seg=300,pl=[];
+  let a=0;while(a<seg){const w=5+Math.floor(rnd()*5),d=.4+rnd()*.6;for(let i=0;i<w&&a<seg;i++,a++)pl[a]=d*Math.sin(i/w*Math.PI);}pl[seg]=pl[0];
+  const L=[[.90,0],[1.02,.004],[1.0,.05],[.985,.3],[.975,.585],[.985,.60],[1.045,.625],[1.05,.655],[.985,.685],[.975,.70],[.985,.75],[1,.93],[.995,.965],[.95,.99],[.80,1],[0,.998]];
+  const P=[];for(let i=0;i<L.length-1;i++){const n=i<14?5:3;for(let j=0;j<n;j++)P.push(new THREE.Vector2((L[i][0]+(L[i+1][0]-L[i][0])*j/n)*R,y0+(L[i][1]+(L[i+1][1]-L[i][1])*j/n)*h));}P.push(new THREE.Vector2(0,y0+h));
+  const geo=new THREE.LatheGeometry(P,seg),p=geo.attributes.position,n=P.length;
+  for(let i=0;i<=seg;i++)for(let j=0;j<n;j++){const q=i*n+j,yy=(P[j].y-y0)/h,f=1-(yy>.58&&yy<.7?.012:.032)*pl[i]*(yy>.985?.3:1)-.0022*Math.sin(i*.35+j*.6);p.setX(q,p.getX(q)*f);p.setZ(q,p.getZ(q)*f);}
+  geo.computeVertexNormals();
+  return new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:lin('#e3e2f2'),metalness:1,roughness:.17,envMapIntensity:1.45}));
+}
+
+/* ---------- 仮ラベル(絵柄はこのサンプル用のオリジナル) ---------- */
+try{await Promise.race([Promise.all(['800 80px "Shippori Mincho B1"','600 40px "Shippori Mincho B1"','500 20px "Zen Kaku Gothic New"'].map(f=>document.fonts.load(f,'麓井の圓きもと純米本辛酒ジューシー吟生しぼりたて要冷蔵フモトヰ夏仮ラベルお歳'))),new Promise(r=>setTimeout(r,3500))]);}catch(e){}
+const MIN='"Shippori Mincho B1","Hiragino Mincho ProN",serif',GOT='"Zen Kaku Gothic New",sans-serif';
+const Q=4;
+function paper(g,W,H,c1,c2){const v=g.createLinearGradient(0,0,W,H);v.addColorStop(0,c1);v.addColorStop(1,c2);g.fillStyle=v;g.fillRect(0,0,W,H);for(let i=0;i<W*H/900;i++){g.fillStyle=`rgba(${rnd()<.5?'90,70,30':'255,255,255'},${rnd()*.07})`;g.save();g.translate(rnd()*W,rnd()*H);g.rotate(rnd()*3);g.fillRect(0,0,rnd()*22+3,1);g.restore();}}
+const txt=(g,s,x,y,z,c,f,w)=>{g.font=`${w||800} ${z}px ${f||MIN}`;g.fillStyle=c;g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y);};
+const ver=(g,s,x,y,z,c,sp,f,w)=>[...s].forEach((ch,i)=>{if(ch==='ー'){g.save();g.translate(x,y+i*z*(sp||1.04));g.rotate(Math.PI/2);txt(g,ch,0,0,z,c,f,w);g.restore();}else txt(g,ch,x,y+i*z*(sp||1.04),z,c,f,w);});
+const ART=[{
+  shoulder(g,W,H){paper(g,W,H,'#f3e8dc','#eadfd2');txt(g,'純米',W/2,H*.52,H*.38,'#d9451f');txt(g,'きもと',W*.185,H*.55,H*.19,'#26221c');txt(g,'本辛',W*.80,H*.55,H*.25,'#26221c');},
+  seal(g,W,H){g.beginPath();g.ellipse(W/2,H/2,W*.49,H*.49,0,0,7);g.clip();const v=g.createLinearGradient(0,0,W,H);v.addColorStop(0,'#eef0ee');v.addColorStop(.5,'#c9cecb');v.addColorStop(1,'#e8eae8');g.fillStyle=v;g.fillRect(0,0,W,H);g.strokeStyle='#5b5a4c';[[.455,5],[.415,2]].forEach(([q,l])=>{g.lineWidth=l;g.beginPath();g.ellipse(W/2,H/2,W*q,H*q,0,0,7);g.stroke();});txt(g,'純米酒',W/2,H*.52,H*.27,'#3a3528');},
+  front(g,W,H){paper(g,W,H,'#e9dcc4','#dccba8');const cx=W/2,cy=H*.43,R=H*.335;
+    // 筆の一円。「圓」にちなんだ絵柄
+    g.lineCap='round';for(let i=0;i<46;i++){const o=(i-23)/23,a0=-1.15+rnd()*.16,a1=a0+5.55+rnd()*.35-Math.abs(o)*.5;g.strokeStyle=`rgba(158,128,66,${.32+rnd()*.4})`;g.lineWidth=2.2+rnd()*3.4;g.beginPath();g.arc(cx+o*5,cy+o*3,R+o*H*.043,a0,a1);g.stroke();}
+    ver(g,'麓井の圓',cx,cy-H*.205,H*.135,'#211d17',1.03);
+    txt(g,'きもと純米　本辛',cx,H*.90,H*.092,'#211d17');g.fillStyle='#d9451f';g.fillRect(cx-H*.40,H*.815,H*.80,3);
+    [-1,1].forEach(q=>ver(g,'仮ラベル',cx+q*W*.33,H*.2,H*.05,'#6d5f45',1.2,GOT,500));}
+ },{
+  strip(g,W,H){g.fillStyle='#fdfdfb';g.beginPath();const r=14;g.moveTo(r,0);g.arcTo(W,0,W,H,r);g.arcTo(W,H,0,H,r);g.arcTo(0,H,0,0,r);g.arcTo(0,0,W,0,r);g.fill();ver(g,'しぼりたて',W/2,H*.10,W*.43,'#1f55a8',1.06);ver(g,'生酒',W/2,H*.765,W*.46,'#c5262c',1.05);},
+  front(g,W,H){const v=g.createLinearGradient(0,0,0,H);v.addColorStop(0,'#ffdf2e');v.addColorStop(1,'#ffcf14');g.fillStyle=v;g.fillRect(0,0,W,H);
+    // 果実の断面。甘酸っぱさを表す、このサンプル用の絵柄
+    const cx=W*.5,cy=H*1.06,R=W*.56;[[1,'#f07c12'],[.93,'#fff3cf'],[.87,'#ffa52a']].forEach(([q,c])=>{g.fillStyle=c;g.beginPath();g.arc(cx,cy,R*q,0,7);g.fill();});
+    g.strokeStyle='#fff3cf';g.lineWidth=W*.022;g.lineCap='round';for(let i=0;i<=8;i++){const a=Math.PI+i*Math.PI/8;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*R*.87,cy+Math.sin(a)*R*.87);g.stroke();}
+    for(let i=0;i<150;i++){const a=Math.PI+rnd()*Math.PI,q=R*(.25+rnd()*.56);g.save();g.translate(cx+Math.cos(a)*q,cy+Math.sin(a)*q);g.rotate(a);g.fillStyle=`rgba(255,${200+rnd()*40|0},110,.55)`;g.beginPath();g.ellipse(0,0,W*.028,W*.009,0,0,7);g.fill();g.restore();}
+    txt(g,'麓井',W/2,H*.075,W*.12,'#3a2412');txt(g,'ジューシー',W/2,H*.18,W*.15,'#3a2412');txt(g,'純',W/2,H*.335,W*.345,'#3a2412');txt(g,'吟',W/2,H*.545,W*.345,'#3a2412');
+    txt(g,'要冷蔵',W*.82,H*.95,W*.085,'#3a2412',GOT,500);txt(g,'仮ラベル',W*.17,H*.95,W*.07,'#3a2412',GOT,500);}
+ },{
+  front(g,W,H){g.fillStyle='#e4e2f3';g.fillRect(0,0,W,H);const b=W*.04;g.save();g.beginPath();g.rect(b,b,W-2*b,H-2*b);g.clip();
+    const v=g.createLinearGradient(0,0,0,H);v.addColorStop(0,'#2d8fd8');v.addColorStop(.55,'#38a9ea');v.addColorStop(1,'#1d6fc4');g.fillStyle=v;g.fillRect(0,0,W,H);
+    // 青海波。伝統文様なので実物の絵柄とは別物
+    const r=W*.125;for(let j=0;j<9;j++)for(let i=-1;i<10;i++){const x=i*r+(j%2?r/2:0),y=H*.76+j*r*.28+r*.5;[[.5,'#1c66b6'],[.44,'#bfe4fb'],[.39,'#2a86d2'],[.29,'#bfe4fb'],[.24,'#2a86d2'],[.14,'#bfe4fb'],[.09,'#2a86d2']].forEach(([q,c])=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r*q,0,7);g.fill();});}
+    g.restore();const sv=g.createLinearGradient(0,0,W,0);['#e8edf3','#ffffff','#cfd8e2','#ffffff','#dfe6ee'].forEach((c,i)=>sv.addColorStop(i/4,c));
+    txt(g,'フモトヰ',W/2,H*.115,W*.115,sv);g.fillStyle=sv;g.fillRect(W*.2,H*.175,W*.6,3);ver(g,'夏純吟',W/2,H*.285,W*.235,sv,1.08);
+    txt(g,'仮ラベル',W*.80,H*.705,W*.06,'#fff',GOT,500);}
+ }];
+
+/* ---------- 組み立て ---------- */
+function build(i){
+  const s=SAKES[i],k=s.H/s.px,root=new THREE.Group(),pts=curve(s.prof,k),geo=new THREE.LatheGeometry(pts,160);
+  const aB=absorb(s,THREE.BackSide,k),aF=absorb(s,THREE.FrontSide,k),aI=absorb(Object.assign({},s,{base:0,fill:0,tint:s.tint.map(v=>Math.pow(v,.42)),edge:s.edge.map(v=>Math.pow(v,.4))}),THREE.DoubleSide,k),sh=shine(s);
+  // 内側の底: 中央が盛り上がり、厚い底ガラスとの境が曲線に見える
+  const dome=new THREE.LatheGeometry([[0,30],[22,28.5],[50,23],[80,15],[100,12],[110,12.5],[117,17]].map(([r,y])=>new THREE.Vector2(r*k*s.prof[Math.floor(s.prof.length*.3)][1]/126,y*k)),120);
+  const decals={};
+  s.decals.forEach(d=>{
+    const c=document.createElement('canvas');c.width=d.w*Q;c.height=d.h*Q;ART[i][d.id](c.getContext('2d'),c.width,c.height);
+    const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();
+    decals[d.id]={d,g:decalGeo(s,d,k),m:new THREE.MeshStandardMaterial({map:t,roughness:.62,metalness:0,envMapIntensity:.42,alphaToCoverage:d.id==='seal'||d.id==='strip'}),b:new THREE.MeshStandardMaterial({color:lin('#efece2'),alphaMap:null,map:null,roughness:.9,side:THREE.BackSide,envMapIntensity:.4})};
+    if(d.id==='seal'){decals[d.id].b.map=t;decals[d.id].b.alphaToCoverage=true;}
+  });
+  const cap=s.cap==='foil'?foilCap(s,k):screwCap(s,k,s.cap==='navy'?'#262b3d':'#1c1a20');
+  const one=(flip)=>{
+    const g=new THREE.Group(),o=flip?0:30;
+    const put=(geo,m,ord)=>{const x=new THREE.Mesh(geo,m);x.renderOrder=o+ord;g.add(x);return x;};
+    put(geo,aB,1);put(dome,aI,2);
+    if(s.fill){const R=radiusAt(s.prof,s.fill)*k*.965;
+      const disc=put(new THREE.CircleGeometry(R,72),new THREE.MeshBasicMaterial({color:new THREE.Color().setRGB(...s.tint.map(v=>.80+.18*v)),transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,blending:THREE.CustomBlending,blendSrc:THREE.ZeroFactor,blendDst:THREE.SrcColorFactor}),3);
+      const line=put(new THREE.TorusGeometry(R,.0065,8,90),new THREE.MeshBasicMaterial({color:lin(s.cap==='foil'?'#8b9698':'#3d5a1c'),transparent:true,opacity:.8,depthWrite:false}),4);
+      [disc,line].forEach(m=>{m.rotation.x=-Math.PI/2;m.position.y=s.fill*k;});}
+    put(geo,aF,5);put(geo,sh,6);
+    Object.entries(decals).forEach(([id,q])=>{const f=put(q.g,q.m,0);f.userData.decal=[i,id];put(q.g,q.b,0);});
+    const c=cap.clone();c.traverse(x=>{if(x.isMesh)x.renderOrder=o+(x.material.transparent?8:0);});g.add(c);
+    if(flip)g.scale.y=-1;return g;
+  };
+  const turn=new THREE.Group(),mir=one(true);turn.add(one(false),mir);root.add(turn);
+  // 接地の影と、ガラスを抜けた色つきの光
+  const tex=(f)=>{const c=document.createElement('canvas');c.width=c.height=256;f(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;};
+  const R=s.prof[10][1]*k,rgb=s.tint.map(v=>Math.round(v*s.tint[1]*225)).join();
+  const pl=(t,w,d,z,ord,y)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));m.rotation.x=-Math.PI/2;m.position.set(0,y,z);m.renderOrder=ord;root.add(m);};
+  pl(tex(g=>{const v=g.createRadialGradient(128,128,20,128,128,126);v.addColorStop(0,`rgba(${rgb},.5)`);v.addColorStop(.4,`rgba(${rgb},.24)`);v.addColorStop(.7,`rgba(${rgb},.07)`);v.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=v;g.fillRect(0,0,256,256);}),R*4.6,R*5.4,R*.7,22,.002);
+  pl(tex(g=>{const v=g.createRadialGradient(128,128,0,128,128,127);v.addColorStop(0,'rgba(20,26,18,.10)');v.addColorStop(.5,'rgba(20,26,18,.16)');v.addColorStop(.635,'rgba(20,26,18,.60)');v.addColorStop(.70,'rgba(20,26,18,.34)');v.addColorStop(.82,'rgba(20,26,18,.10)');v.addColorStop(1,'rgba(20,26,18,0)');g.fillStyle=v;g.fillRect(0,0,256,256);}),R*3.1,R*3.1,0,23,.004);
+  root.visible=false;scene.add(root);
+  return {root,turn,decals};
+}
+const B=SAKES.map((_,i)=>build(i));
+
+/* ---------- 本物のラベル画像の差し込み ---------- */
+function setArt(i,id,img){const q=B[i].decals[id],c=q.m.map.image,g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);const f=Math.max(c.width/img.width,c.height/img.height);g.drawImage(img,(c.width-img.width*f)/2,(c.height-img.height*f)/2,img.width*f,img.height*f);q.m.map.needsUpdate=true;}
+SAKES.forEach((s,i)=>Object.entries(s.art).forEach(([id,src])=>{const m=new Image();m.crossOrigin='anonymous';m.onload=()=>{try{setArt(i,id,m);}catch(e){}};m.src=src;}));
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();const f=[...e.dataTransfer.files].find(f=>f.type.startsWith('image/'));if(!f)return;
+  const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),camera);
+  const h=r.intersectObject(B[idx].turn.children[0],true).find(h=>h.object.userData.decal),id=h?h.object.userData.decal[1]:'front',i=idx,m=new Image();
+  m.onload=()=>{setArt(i,id,m);URL.revokeObjectURL(m.src);};m.src=URL.createObjectURL(f);});
+
+/* ---------- 画面の文字 ---------- */
+const $=id=>document.getElementById(id),navBtns=[...document.querySelectorAll('nav button')];
+function applyUI(i,instant){
+  const s=SAKES[i],r=document.documentElement.style;
+  ['bg1','bg2','ink','accent'].forEach(k=>r.setProperty('--'+k,s[k]));
+  navBtns.forEach((b,k)=>b.setAttribute('aria-current',k===i));
+  $('count').textContent=`${i+1} / ${SAKES.length}`;
+  const fill=()=>{['kanji','yomi','desc','rice','polish','smv','acid','alc','vol','sale'].forEach(k=>$(k).textContent=s[k]);
+    $('type').innerHTML=s.name.split(' ').map(x=>`<span>${x}</span>`).join(' ');$('cat').textContent=s.type;$('cta').href=s.url;
+    $('name').classList.remove('out');$('info').classList.remove('out');};
+  if(instant||reduce){fill();return;}
+  $('name').classList.add('out');$('info').classList.add('out');setTimeout(fill,420);
+}
+
+/* ---------- 操作 ---------- */
+let idx=0,trans=null,rotY=0,velY=0,mx=0,my=0,tx=0,ty=0;
+function goTo(n){
+  n=(n+SAKES.length)%SAKES.length;if(trans||n===idx)return;
+  const dir=(n>idx||(idx===SAKES.length-1&&n===0))&&!(idx===0&&n===SAKES.length-1)?1:-1,from=idx;
+  idx=n;applyUI(n);
+  if(reduce){B[from].root.visible=false;B[n].root.visible=true;return;}
+  trans={start:performance.now(),dir,from,to:n};
+}
+navBtns.forEach(b=>b.addEventListener('click',()=>goTo(+b.dataset.i)));
+let wheelAcc=0,wheelT=0;
+addEventListener('wheel',e=>{e.preventDefault();const now=performance.now();if(now-wheelT>300)wheelAcc=0;wheelT=now;wheelAcc+=e.deltaY;if(Math.abs(wheelAcc)>60){goTo(idx+(wheelAcc>0?1:-1));wheelAcc=0;}},{passive:false});
+addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('a,button')&&e.key===' ')return;
+  if(['ArrowDown','ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();goTo(idx+1);}
+  if(['ArrowUp','ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();goTo(idx-1);}
+});
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;});
+let drag=null;
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,sx:e.clientX,sy:e.clientY,type:e.pointerType};canvas.setPointerCapture(e.pointerId);canvas.classList.add('drag');});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;drag.x=e.clientX;velY=dx*.012;rotY+=dx*.012;});
+const endDrag=e=>{if(!drag)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(drag.type!=='mouse'&&Math.abs(dy)>60&&Math.abs(dy)>Math.abs(dx)*1.3)goTo(idx+(dy<0?1:-1));drag=null;canvas.classList.remove('drag');};
+canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
+
+/* ---------- レイアウト ---------- */
+let portrait=false;
+function resize(){
+  const w=innerWidth,h=innerHeight,pr=renderer.getPixelRatio();renderer.setSize(w,h,false);portrait=w/h<.8;
+  camera.aspect=w/h;U.res.value.set(w*pr,h*pr);U.ctr.value.set(portrait?.6:.5,portrait?.72:.55);
+  if(portrait)camera.setViewOffset(w,h,-w*.13,h*.185,w,h);else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize',resize);resize();
+
+/* ---------- ループ ---------- */
+B[0].root.visible=true;applyUI(0,true);
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,clock=new THREE.Clock(),tc=new THREE.Color();
+function tick(){
+  const t=clock.getElapsedTime(),span=portrait?5:9;
+  if(trans){
+    const p=Math.min((performance.now()-trans.start)/1150,1),e=ease(p),a=B[trans.from],b=B[trans.to];
+    a.root.visible=p<1;b.root.visible=true;a.root.position.x=-trans.dir*span*e;b.root.position.x=trans.dir*span*(1-e);
+    a.spin=-trans.dir*e*2.4;b.spin=trans.dir*(1-e)*2.4;if(p>=1){a.root.position.x=0;trans=null;}
+  }
+  let sway=0;
+  if(!drag){rotY+=velY;velY*=.93;if(Math.abs(velY)<.004){const home=Math.round(rotY/(Math.PI*2))*Math.PI*2;rotY+=(home-rotY)*.02;}if(!reduce)sway=Math.sin(t*.5)*.2;}
+  tx+=(mx-tx)*.06;ty+=(my-ty)*.06;
+  B.forEach((b,i)=>{if(b.root.visible)b.turn.rotation.y=(trans&&(i===trans.from||i===trans.to)?b.spin:0)+rotY+sway+(reduce?0:tx*.25);});
+  const s=SAKES[idx],q=reduce?1:.07;U.c1.value.lerp(tc.set(s.bg1),q);U.c2.value.lerp(tc.set(s.bg2),q);
+  const d=portrait?19.5:10.6;camera.position.set(0,2.05-(reduce?0:ty*.22),d);camera.lookAt(0,1.62,0);
+  renderer.render(scene,camera);
+  requestAnimationFrame(tick);
+}
+tick();
+})();
+</script>
+</body>
+</html>
